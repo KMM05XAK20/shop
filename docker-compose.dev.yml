@@ -6,6 +6,12 @@ services:
       - "5433:5432"
     volumes:
       - pgdata_dev:/var/lib/postgresql/data
+  
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025" #SMTP
+      - "8025:8025" # веб-интерфейс
 
 volumes:
   pgdata_dev:
