@@ -1,0 +1,13 @@
+Счёт на оплату заказа №{{ order.id }} — {{ brand }}
+
+Покупатель: {{ order.customer.full_name }}
+
+{% for it in items %}- {{ it.name }}{% if it.quantity > 1 %} × {{ it.quantity }}{% endif %}: {{ it.sum }}
+{% endfor %}
+Итого: {{ total }}
+
+Оплатить: {{ pay_url }}
+{% if expires %}Ссылка действительна до {{ expires }} (МСК).{% endif %}
+
+{{ company.legal_name }}{% if company.inn %}, ИНН {{ company.inn }}{% endif %}
+{% if reply_to %}Вопросы по заказу: {{ reply_to }}{% endif %}

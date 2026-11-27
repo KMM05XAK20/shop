@@ -29,5 +29,21 @@ class Settings(BaseSettings):
     tg_bot_token: str | None = None
     tg_admin_chat_id: int | None = None
 
+    # -- почта --
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_security: str = "none"        # none | starttls | ssl
+    mail_from: str = "noreply@example.ru"
+    mail_reply_to: str | None = None   # почта ООО для ответов клиентов
+
+    # --- магазин (для писем) ---
+    brand_name: str = "Нова-Орто"
+    company_legal_name: str = ""
+    company_inn: str = ""
+    company_ogrn: str = ""
+    company_phone: str = ""
+
 
 settings = Settings()

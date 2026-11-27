@@ -8,10 +8,17 @@ from app.auth import require_admin
 from app.db import get_session
 from app.models import Order, OrderStatus, Product
 from app.schemas import OrderCreate, OrderOut, ProductIn, ProductOut
-from app.services.orders import OrderError, create_order, load_order
+
+import logging
+
+import aiosmtplib
+
+from app.mailer import send_invoice
+from app.services.orders import OrderError, create_order, load_order, utcnow
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
+log = logging.getLogger(__name__)
 
 # --- товары ---
 @router.post("/products", response_model=ProductOut, status_code=201)
@@ -78,5 +85,26 @@ async def cancel_order(order_id: int, session: AsyncSession = Depends(get_sessio
     if order.status != OrderStatus.awaiting_payment:
         raise HTTPException(409, f"Нельзя отменить заказ в статусе {order.status.value}")
     order.status = OrderStatus.cancelled
+    await session.commit()
+    return order
+
+
+@router.post("/orders/{order_id}/send-invoice", response_model=OrderOut)
+async def send_invoice_ep(order_id: int, session: AsyncSession = Depends(get_session)):
+    order = await load_order(session, order_id=order_id, lock=True)
+    if order is None:
+        raise HTTPException(404, "Заказ не найден")
+    if order.status != OrderStatus.awaiting_payment:
+        raise HTTPException(409, f"Счёт не отправить: заказ в статусе {order.status.value}")
+    if not order.customer.email:
+        raise HTTPException(400, "У клиента нет email")
+
+    try:
+        await send_invoice(order)
+    except (aiosmtplib.SMTPException, OSError) as e:
+        log.error("Order %s: письмо не отправлено: %s", order.id, e)
+        raise HTTPException(502, "Не удалось отправить письмо")
+
+    order.invoice_sent_at = utcnow()
     await session.commit()
     return order

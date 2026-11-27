@@ -70,6 +70,8 @@ class Order(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    invoice_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))   
+
     customer: Mapped[Customer] = relationship(back_populates="orders")
     items: Mapped[list["OrderItem"]] = relationship(back_populates="order", cascade="all, delete-orphan")
     events: Mapped[list["PaymentEvent"]] = relationship(back_populates="order")

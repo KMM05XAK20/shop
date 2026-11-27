@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field, model_validator
 
 from app.config import settings
 from app.models import OrderStatus, Vat
@@ -30,9 +30,9 @@ class CustomerIn(BaseModel):
 class CustomerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
-    full_name: str
-    email: str | None
-    phone: str | None
+    full_name: str = Field(max_length=255)
+    email: EmailStr
+    phone: str | None = Field(default=None, max_length=32)
 
 
 # --- заказы ---
@@ -74,6 +74,7 @@ class OrderOut(BaseModel):
     created_at: datetime
     expires_at: datetime | None
     paid_at: datetime | None
+    invoice_sent_at: datetime | None
     customer: CustomerOut
     items: list[OrderItemOut]
     public_token: str = Field(exclude=True)
