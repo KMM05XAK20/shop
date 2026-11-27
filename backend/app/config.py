@@ -16,6 +16,13 @@ class Settings(BaseSettings):
     bank_password: str
     bank_callback_secret: str
 
+    bank_mode: str = "real"
+    api_base_url: str = "http://localhost:8000"
+
+    bank_callback_secret: str
+    bank_extra_ca: str | None = None    # путь к сертификату НУЦ, если TLS к банку не проходит
+    bank_tax_system: int | None = None  # 0 ОСН, 1 УСН доходы, 2 УСН доходы-расходы, 5 ПСН
+
     admin_token: str
     payment_link_ttl_hours: int = 72
 
