@@ -20,19 +20,26 @@ class ProductOut(ProductIn):
     is_active: bool
 
 
+class ProductUpdate(BaseModel):
+    name: str | None = Field(default=None, max_length=255)
+    price: int | None = Field(default=None, gt=0)
+    vat: Vat | None = None
+    is_active: bool | None = None
+
+
 # --- клиенты ---
 class CustomerIn(BaseModel):
     full_name: str = Field(max_length=255)
-    email: str = Field(max_length=255)
+    email: EmailStr
     phone: str | None = Field(default=None, max_length=32)
 
 
 class CustomerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
-    full_name: str = Field(max_length=255)
-    email: EmailStr
-    phone: str | None = Field(default=None, max_length=32)
+    full_name: str
+    email: str | None
+    phone: str | None
 
 
 # --- заказы ---

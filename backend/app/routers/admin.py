@@ -1,3 +1,6 @@
+import logging
+
+import aiosmtplib
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -6,19 +9,20 @@ from sqlalchemy.orm import selectinload
 
 from app.auth import require_admin
 from app.db import get_session
-from app.models import Order, OrderStatus, Product
-from app.schemas import OrderCreate, OrderOut, ProductIn, ProductOut
-
-import logging
-
-import aiosmtplib
-
 from app.mailer import send_invoice
+from app.models import Order, OrderStatus, Product
+from app.schemas import OrderCreate, OrderOut, ProductIn, ProductOut, ProductUpdate
 from app.services.orders import OrderError, create_order, load_order, utcnow
 
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
-log = logging.getLogger(__name__)
+
+@router.get("/ping")
+async def ping():
+    """Проверка токена при входе в админку."""
+    return {"ok": True}
+
 
 # --- товары ---
 @router.post("/products", response_model=ProductOut, status_code=201)
@@ -29,7 +33,7 @@ async def add_product(data: ProductIn, session: AsyncSession = Depends(get_sessi
         await session.commit()
     except IntegrityError:
         await session.rollback()
-        raise HTTPException(409, "Такой SKU уже есть")
+        raise HTTPException(409, "Такой артикул уже есть")
     return product
 
 
@@ -37,6 +41,19 @@ async def add_product(data: ProductIn, session: AsyncSession = Depends(get_sessi
 async def list_products(session: AsyncSession = Depends(get_session)):
     res = await session.execute(select(Product).order_by(Product.id))
     return res.scalars().all()
+
+
+@router.patch("/products/{product_id}", response_model=ProductOut)
+async def update_product(
+    product_id: int, data: ProductUpdate, session: AsyncSession = Depends(get_session)
+):
+    product = await session.get(Product, product_id)
+    if product is None:
+        raise HTTPException(404, "Товар не найден")
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(product, field, value)
+    await session.commit()
+    return product
 
 
 # --- заказы ---
