@@ -40,6 +40,7 @@ async function request(path, { method = 'GET', body, admin = false } = {}) {
 
 export const api = {
   // публичное
+  getCatalog: () => request('/catalog'),
   getPublicOrder: (token) => request(`/pay/${token}`),
   pay: (token) => request(`/pay/${token}`, { method: 'POST' }),
 
