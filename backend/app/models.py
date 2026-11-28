@@ -37,6 +37,7 @@ class Product(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     sku: Mapped[str] = mapped_column(String(64), unique=True)
     name: Mapped[str] = mapped_column(String(255))
+    description: Mapped[str | None] = mapped_column(Text)
     price: Mapped[int] = mapped_column(Integer)  # копейки
     vat: Mapped[Vat] = mapped_column(Enum(Vat), default=Vat.none)
     is_active: Mapped[bool] = mapped_column(default=True)

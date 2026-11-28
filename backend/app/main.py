@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from app.bank import BankClient
 from app.config import settings
 from app.fake_bank import FakeBankClient
-from app.routers import admin, bank_callback, public
+from app.routers import admin, bank_callback, catalog, public
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger(__name__)
@@ -32,6 +32,7 @@ app = FastAPI(
 
 app.include_router(admin.router)
 app.include_router(public.router)
+app.include_router(catalog.router)
 app.include_router(bank_callback.router)
 
 if settings.bank_mode == "fake":

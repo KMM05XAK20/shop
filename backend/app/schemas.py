@@ -10,6 +10,7 @@ from app.models import OrderStatus, Vat
 class ProductIn(BaseModel):
     sku: str = Field(max_length=64)
     name: str = Field(max_length=255)
+    description: str | None = Field(default=None, max_length=2000)
     price: int = Field(gt=0, description="копейки")
     vat: Vat = Vat.none
 
@@ -22,10 +23,20 @@ class ProductOut(ProductIn):
 
 class ProductUpdate(BaseModel):
     name: str | None = Field(default=None, max_length=255)
+    description: str | None = Field(default=None, max_length=2000)
     price: int | None = Field(default=None, gt=0)
     vat: Vat | None = None
     is_active: bool | None = None
 
+
+class CatalogItemOut(BaseModel):
+    """Товар на публичной витрине — без служебных полей."""
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    sku: str
+    name: str
+    description: str | None
+    price: int
 
 # --- клиенты ---
 class CustomerIn(BaseModel):
