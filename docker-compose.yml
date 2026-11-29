@@ -24,6 +24,8 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: .env.prod
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./certs:/app/certs:ro
     depends_on:
@@ -46,7 +48,6 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

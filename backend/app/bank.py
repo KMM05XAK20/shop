@@ -163,3 +163,16 @@ def is_paid(status: dict, expected_amount: int) -> bool:
         status.get("orderStatus") == BankOrderStatus.DEPOSITED
         and int(status.get("amount", -1)) == expected_amount
     )
+
+
+class DisabledBankClient:
+    """BANK_MODE=off: сайт работает, оплата выключена (пока нет доступа к банку)."""
+
+    async def close(self) -> None:
+        pass
+
+    async def register(self, *args, **kwargs) -> RegisterResult:
+        raise BankError("off", "Оплата временно недоступна")
+
+    async def get_status(self, bank_order_id: str) -> dict:
+        raise BankError("off", "Оплата временно недоступна")
