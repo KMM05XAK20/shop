@@ -15,3 +15,8 @@ frontend/dist/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# прод
+.env.prod
+backups/
+certs/

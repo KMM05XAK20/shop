@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.bank import BankClient
+from app.bank import BankClient, DisabledBankClient
 from app.config import settings
 from app.fake_bank import FakeBankClient
 from app.routers import admin, bank_callback, catalog, public
@@ -12,21 +12,29 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger(__name__)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+def make_bank():
     if settings.bank_mode == "fake":
         log.warning("BANK_MODE=fake — платежи ненастоящие!")
-        app.state.bank = FakeBankClient()
-    else:
-        app.state.bank = BankClient()
+        return FakeBankClient()
+    if settings.bank_mode == "off":
+        log.warning("BANK_MODE=off — оплата выключена")
+        return DisabledBankClient()
+    return BankClient()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.bank = make_bank()
     yield
     await app.state.bank.close()
 
 
 app = FastAPI(
     title="Нова-Орто",
-    docs_url="/api/docs",
-    openapi_url="/api/openapi.json",
+    # в проде Swagger закрыт
+    docs_url=None if settings.is_prod else "/api/docs",
+    redoc_url=None,
+    openapi_url=None if settings.is_prod else "/api/openapi.json",
     lifespan=lifespan,
 )
 

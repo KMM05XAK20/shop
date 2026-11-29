@@ -1,13 +1,41 @@
+{
+	email {$ACME_EMAIL}
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
 {$DOMAIN} {
-	encode gzip
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# админку и ссылки на оплату не индексируем
+	@noindex path /admin* /pay*
+	header @noindex X-Robots-Tag "noindex, nofollow"
 
 	handle /api/* {
 		reverse_proxy backend:8000
 	}
 
+	# файлы сборки с хешем в имени — кэшируем надолго
+	handle /assets/* {
+		root * /srv
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
 	handle {
 		root * /srv
 		try_files {path} /index.html
+		header Cache-Control "no-cache"
 		file_server
 	}
 }
